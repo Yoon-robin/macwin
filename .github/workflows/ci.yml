@@ -12,15 +12,20 @@ concurrency:
   cancel-in-progress: true
 jobs:
   test:
+    name: test (${{ matrix.name }})
     strategy:
       fail-fast: false
       matrix:
-        suite: [HighballKitTests, MacwinCoreTests]
+        # 엔진 목록을 모두 맞대 보는 시험 하나가 10분을 써서 따로 돌린다.
+        include:
+          - { name: macwin, select: "--filter ^MacwinCoreTests" }
+          - { name: highball, select: "--filter ^HighballKitTests --skip testNoShippedEngineIsOfferedAnEarlierRevision" }
+          - { name: highball-engines, select: "--filter testNoShippedEngineIsOfferedAnEarlierRevision" }
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - run: swift test --filter "^${{ matrix.suite }}\."
+      - run: swift test ${{ matrix.select }}
   app:
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 30

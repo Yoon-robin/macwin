@@ -8,7 +8,28 @@ OUT="$1"; mkdir -p "$OUT"
 export HIGHBALL_HOME="${HIGHBALL_HOME:-$HOME/macwin-e2e}"
 STEAM="$HIGHBALL_HOME/bottles/CS2/drive_c/Program Files (x86)/Steam"
 
-press() { osascript -e "tell application \"System Events\" to tell process \"Macwin\" to click (first button of (entire contents of window 1) whose name is \"$1\")" >/dev/null; }
+# 화면에서 그 이름의 단추를 찾아 누른다. 없으면 보이는 것을 모두 적고 실패한다.
+press() {
+  osascript - "$1" <<'OSA'
+on run {wanted}
+  tell application "System Events" to tell process "Macwin"
+    set seen to {}
+    repeat with element in (entire contents of window 1)
+      if role of element is "AXButton" then
+        set labels to {name of element, title of element, description of element}
+        if labels contains wanted then
+          click element
+          return "눌렀어요: " & wanted
+        end if
+        set end of seen to labels
+      end if
+    end repeat
+  end tell
+  set AppleScript's text item delimiters to ", "
+  error "단추가 없어요: " & wanted & " / 보이는 단추: " & (seen as text)
+end run
+OSA
+}
 steam_runs() { pgrep -fi 'steam\.exe' >/dev/null; }
 # wait_for <이름> <분> <명령...>: 10초마다 보고 1분마다 화면을 남긴다.
 wait_for() {
@@ -23,7 +44,7 @@ wait_for() {
 }
 
 open -n --env HIGHBALL_HOME="$HIGHBALL_HOME" dist/macwin.app
-sleep 6
+sleep 6; screencapture -x "$OUT/start.png"
 press "설치 시작"
 wait_for engine 15 test -f "$HIGHBALL_HOME/engines/$(plutil -extract id raw -o - spike/engine-manifest.json)/manifest.json"
 wait_for steam-installed 15 test -s "$STEAM/steam.exe"
