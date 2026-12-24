@@ -2,40 +2,28 @@ name: CI
 on:
   push: { branches: [main] }
   pull_request:
-# Least privilege: CI only needs to read the checkout. No token write scope.
+  workflow_dispatch:
 permissions:
   contents: read
-# One in-flight run per ref; a newer push/PR update cancels the older one.
 concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build-test:
+  build:
     runs-on: macos-15
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v7
-      - name: Validate engine manifest schema
-        run: |
-          python3 -m venv "$RUNNER_TEMP/engine-schema"
-          "$RUNNER_TEMP/engine-schema/bin/python" -m pip install jsonschema==4.25.1
-          "$RUNNER_TEMP/engine-schema/bin/python" Scripts/validate-engine-manifests.py
-      - name: Select Xcode 16
-        run: sudo xcode-select -s /Applications/Xcode_16.1.app || sudo xcode-select -s /Applications/Xcode_16.0.app || true
-      - name: Build
-        run: swift build
-      # The db checkout has to sit next to the repo before the unit tests: RecipeDBTests
-      # decode every shipped recipe and row and skip themselves when it is absent, which
-      # left five of them silently unrun on every CI run until 2026-09-18.
-      - name: Check out highball-db next to the repo
-        run: git clone --depth 1 https://github.com/gauthierpiarrette/highball-db.git ../highball-db
-      - name: Unit tests
+      - name: 시험
         run: swift test
-      - name: Upgrade smoke (an existing install is still seen; headless)
-        run: Scripts/upgrade-smoke.sh
-      - name: First-run smoke (empty home installs the engine; headless)
-        run: Scripts/firstrun-smoke.sh
-      - name: Validate recipes against the CLI (from highball-db)
-        run: |
-          for f in ../highball-db/recipes/launchers/*.json ../highball-db/recipes/games/*.json ../highball-db/recipes/tweaks/*.json; do
-            .build/debug/highball recipe show "$f" > /dev/null || exit 1
-          done
+      - name: 앱 만들기
+        run: Scripts/make-app.sh
+      - name: 앱 묶기
+        run: ditto -c -k --keepParent dist/macwin.app dist/macwin.zip
+      - uses: actions/upload-artifact@v7
+        with: { name: macwin, path: dist/macwin.zip }
+      - name: 화면 찍기
+        run: Scripts/screenshots.sh dist/screens
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: screens, path: dist/screens }

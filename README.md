@@ -1,193 +1,75 @@
-<p align="center"><img src=".github/assets/logo.png" width="140" alt="Highball — a highball glass with ice"></p>
-<h1 align="center">Highball</h1>
-<p align="center"><b>Run Windows games on Apple Silicon. Free, open, and never locked to one Wine build.</b></p>
+<p align="center"><img src="Resources/icon.png" width="128" alt=""></p>
 
-<p align="center">English · <a href="README.zh-CN.md">简体中文</a></p>
+# macwin
 
-<p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-GPL--3.0-blue" alt="License: GPL-3.0"></a>
-  <a href="https://github.com/gauthierpiarrette/highball/releases/latest"><img src="https://img.shields.io/github/v/release/gauthierpiarrette/highball" alt="Latest release"></a>
-  <a href="https://github.com/gauthierpiarrette/highball/actions/workflows/ci.yml"><img src="https://github.com/gauthierpiarrette/highball/actions/workflows/ci.yml/badge.svg" alt="CI"></a>
-  <a href="https://github.com/gauthierpiarrette/highball/stargazers"><img src="https://img.shields.io/github/stars/gauthierpiarrette/highball?logo=github&label=stars" alt="GitHub stars"></a>
-  <img src="https://img.shields.io/badge/Apple%20Silicon-macOS%2014%2B-lightgrey" alt="Apple Silicon, macOS 14+">
-  <a href="https://discord.gg/WnyYpXuf67"><img src="https://img.shields.io/badge/Discord-join-5865F2?logo=discord&logoColor=white" alt="Discord: join the Highball server"></a>
-</p>
+맥에서 카운터 스트라이크 2를 하는 앱이에요. 윈도우용 스팀과 CS2를 맥에서 바로 돌려요. PC도, 스트리밍도 필요 없어요.
 
-<p align="center"><img src=".github/assets/app.png" width="760" alt="Highball’s Library under the Steam filter: twelve games in one cover grid, each with its source badge and the open database’s verdict, all Verified"></p>
+누를 단추는 늘 하나예요. **설치 → 스팀 로그인 → CS2 받기 → 플레이** 순서로 앱이 안내해요.
 
-Highball is a native macOS app (and CLI) that sets up Wine, DXMT, D3DMetal and DXVK for
-you, installs Steam or connects your Epic library, and tells you honestly what runs, what
-doesn't, and which renderer to use.
+> [!WARNING]
+> **경쟁전은 제재를 받을 수 있어요.** 이런 방식으로 맥에서 CS2를 하다가 VAC Live 경쟁전 제한을 두 번 받았다는 사람이 있어요([Sikarugir #301](https://github.com/Sikarugir-App/Sikarugir/issues/301)). 원인은 밝혀지지 않았고, Valve가 허용한다고 밝힌 적도 없어요. 아끼는 계정이라면 경쟁전은 윈도우 PC에서 하세요. 페이스잇은 맥에서 할 수 없어요.
 
-The difference is the data. Every verdict comes from an open, CC0 compatibility database:
-verified runs, per-game renderer verdicts, and the kernel-anti-cheat blocklist, with
-provenance on every claim. It's a standalone dataset any tool can build on
-([highball-db](https://github.com/gauthierpiarrette/highball-db), browsable at
-[gethighball.com/database](https://gethighball.com/database/)),
-so you can check whether your game runs before downloading a byte.
+## 필요한 것
 
-## Download
+- 애플 칩(M1 이후) 맥, macOS 15 이상
+- 빈 공간 80GB. CS2가 약 72GB예요. 외장 디스크에 받아도 돼요.
+- CS2가 있는 스팀 계정
 
-### [Download Highball for Apple Silicon (.dmg)](https://github.com/gauthierpiarrette/highball/releases/latest/download/Highball.dmg)
+## 설치
 
-macOS 14+, notarized. Drag it to Applications, open it and press Get started: Highball
-installs Rosetta if needed, downloads the engine and prepares a Windows environment, then asks
-where your games are (Steam, Epic, or a Windows program you have).
-
-Or with Homebrew:
+맥에서 터미널을 열고 한 줄씩 넣으세요. Xcode 명령어 도구가 없으면 첫 줄이 설치 창을 띄워요.
 
 ```sh
-brew install --cask highball
+xcode-select --install
+git clone https://github.com/Yoon-robin/macwin.git
+cd macwin && Scripts/make-app.sh && cp -R dist/macwin.app /Applications/ && open /Applications/macwin.app
 ```
 
-Epic games check for updates through Legendary before Play. When an update is available,
-choose **Update and Play**, **Play without updating**, or **Cancel**. Updates show progress
-and can be stopped; an interrupted update must finish before the game can start. You can
-also skip an in-progress check. Checks time out after 10 seconds, and offline launches skip
-the check and cloud saves and use Legendary's offline mode where the game permits it.
+직접 만든 앱이라 "확인되지 않은 개발자" 경고가 뜨지 않아요. 남이 만든 `macwin.zip`을 받아서 열면 경고가 떠요. 그때는 **시스템 설정 → 개인정보 보호 및 보안 → 그래도 열기**를 누르세요.
 
-Not sure it'll run your game? **[Check the compatibility database →](https://gethighball.com/database/)**
+앱을 켜고 **설치 시작**을 누르면 돼요. 준비에 10분쯤, 스팀이 처음 켜질 때 15~25분이 걸려요. 스팀은 그동안 멈춘 것처럼 보일 수 있어요.
 
-> **Beta, working end to end:** one-button setup → Steam login → game, with the graphics
-> mode picked per game from the database and msync-accelerated launches. Auto-updating. Not a paid
-> tool and not a thin wrapper: engines are assembled from pinned, SHA-256-verified upstream
-> builds, and the compatibility data is public and free for anyone to reuse.
+## 잘 안 될 때
 
-## Will my game run?
+| 증상 | 해 볼 것 |
+|---|---|
+| 스팀 창이 비었거나 멈췄어요 | **모두 끄기**를 누르고 **스팀 열기** |
+| 스팀이 "연결 없음"이라고 해요 | 맥용 스팀을 끄세요. 두 스팀이 함께 켜져 있으면 생겨요. |
+| 처음 몇 분 동안 끊겨요 | 셰이더를 만드는 중이에요. 봇전을 한 판 하면 줄어들어요. |
+| 전체 화면으로 바꾸면 꺼져요 | 비디오 설정에서 **전체 창 모드**를 쓰세요. 모니터가 두 대일 때 생겨요. |
+| 알림이 오면 마우스가 멈춰요 | 게임하는 동안 방해금지 모드를 켜세요. |
+| 블루투스 마우스가 튀어요 | USB 동글로 연결하고 폴링 레이트를 500Hz로 낮추세요. |
 
-That's the whole point of the project, so the answer lives in an open, CC0 database: a
-verified renderer verdict, the frame rate people actually got, and provenance on every
-claim. Verified runs, community reports and machine-derived predictions are labelled
-separately, so you always know which one you're looking at, and it flags kernel-anti-cheat
-titles as impossible before you download 80 GB.
+그래도 안 되면 앱의 **기록 폴더**에서 가장 최근 파일을 보세요. 지울 때는 앱과 `~/Library/Application Support/macwin` 폴더를 지우면 돼요. CS2도 이 폴더 안에 있어요.
 
-### [Search your game in the database →](https://gethighball.com/database/)
+## 알아 둘 한계
 
-Cyberpunk 2077, for one, runs 60–82 fps on an M5 (D3DMetal + FSR 2.1), and Red Dead
-Redemption 2 plays on an M1 Pro after a MoltenVK fix that is now a pull request upstream.
-Renderer switching, 32-bit apps via Wine's WoW64, Windows runtimes, ReShade, your Epic
-library via Legendary and your GOG library via gogdl work too.
+- 엔진 파일(약 280MB)은 Highball이 GitHub에 올려 둔 것을 받아요. 그 파일이 사라지면 새로 설치할 수 없어요.
+- 앱은 스스로 업데이트하지 않아요. 새 판은 위 설치 순서를 다시 하면 돼요.
+- 통계나 사용 기록을 어디에도 보내지 않아요.
 
-## Launchers
+## Highball에서 바꾼 것
 
-Steam and Epic (through Legendary) work on the default engine. Rockstar, the EA app and
-Ubisoft Connect draw their sign-in windows in an embedded browser that needs Highball's Wine 11
-engine (built from the CrossOver 26.3 tree); Play offers that engine when a game needs it, and
-you can move an environment to it in Settings. Rockstar signs in and runs GTA V and Red Dead
-Redemption 2 here, the EA app signs in and runs The Sims 4, Ubisoft Connect and Battle.net show
-their sign-in windows but no game has been played through them here yet. GOG Galaxy still comes
-up black, so you can't sign in through it; Connect GOG does Galaxy's jobs instead, through
-Heroic's gogdl and comet: sign in on GOG's page in your browser, and your GOG library installs
-straight into an environment with its covers, achievements and cloud saves. GOG games you
-installed from offline installers show up as GOG games too. Each launcher case is tracked in its
-recipe's `knownIssues`.
+[gauthierpiarrette의 Highball](https://github.com/gauthierpiarrette/highball)(0.10.31 다음, 커밋 `ed0b0a0`)을 2026년 12월에 고쳐 만들었어요. 맥에서 윈도우 게임을 돌리는 어려운 일은 모두 Highball과 그 기여자들이 해냈어요.
 
-## Getting started
+- `Sources/HighballKit`: Highball의 엔진 모듈이에요. 저장 폴더 이름을 `macwin`으로 바꾼 것 말고는 그대로예요.
+- `Sources/MacwinCore`: 새로 썼어요. CS2 환경 하나를 설치하고, 켜고, 끄고, 상태를 읽어요.
+- `Sources/Macwin`: 새로 썼어요. 한국어 화면이에요.
+- 뺐어요: Highball 앱 화면, 명령줄 도구, 자동 업데이트, 설치 통계, 디스코드 연동, 에픽·GOG·배틀넷 화면.
+- `Resources/steam.json`은 [highball-db](https://github.com/gauthierpiarrette/highball-db)(CC0)의 스팀 설치 순서예요.
 
-Requires Apple Silicon and macOS 14+, and prompts for Rosetta 2 if needed.
+다른 게임도 하고 싶다면 원본 Highball을 쓰세요. 두 앱은 폴더가 달라서 함께 깔아도 부딪히지 않아요.
 
-First run takes a while: the engine download is a few hundred MB, and Steam's first launch
-unpacks its own ~235 MB client. Under Rosetta that can take 15 to 25 minutes; the strip at the
-bottom of the window shows the step, the elapsed time and the range it usually takes. Let it
-finish. If it stalls, relaunch and it resumes.
-
-To uninstall, remove Highball.app and `~/Library/Application Support/Highball/`.
-If you set up the CLI in Settings, remove `~/.local/bin/highball` and the Highball block
-in `~/.zprofile` if present.
-
-⌘C / ⌘V / ⌘A work inside Windows apps — the Command keys are mapped to Ctrl, and Option to
-Alt so Alt-based game bindings keep working. Turn it off per environment (Settings, then
-Environments) for Wine's default, where Command acts as Alt.
-
-<details><summary>Prefer the terminal? The CLI does everything the app does.</summary>
-
-In Highball.app, choose **Settings → Troubleshooting → Install Command-Line Tool** to create
-`~/.local/bin/highball`. Choose **Add to Terminal PATH…** to enable `highball` in new zsh login shells.
-You can also build the standalone CLI from source.
+## 고치는 사람에게
 
 ```sh
-git clone https://github.com/gauthierpiarrette/highball && cd highball        # the app + CLI
-git clone https://github.com/gauthierpiarrette/highball-db ../highball-db     # recipes + game database (CC0)
-swift build -c release
-.build/release/highball engine install spike/engine-manifest.json
-.build/release/highball engine accept <the id install printed> apple-gptk-license-2023-08-17  # optional: D3DMetal
-.build/release/highball bottle create play --recipe steam
-.build/release/highball run play Steam
+swift test                      # 시험
+Scripts/make-app.sh             # dist/macwin.app
+Scripts/screenshots.sh shots    # 단계마다 화면 찍기
 ```
 
-Run every command from the `highball` repo root. Recipe and database paths resolve relative
-to the current directory, with `highball-db` as a sibling folder.
-</details>
+Highball의 새 수정은 `git remote add upstream https://github.com/gauthierpiarrette/highball` 뒤에 `Sources/HighballKit`과 `spike/`만 받아 오세요.
 
-Played something? `highball report` files the result to the open database (community reports
-already cover M4, M5 and macOS 15). The in-app **Report a Problem** button is for bugs in
-Highball itself. Questions and quick help: the [Highball Discord](https://discord.gg/WnyYpXuf67).
+## 라이선스
 
-## Why Highball is built this way
-
-This niche has a cautionary tale: [Whisky](https://github.com/Whisky-App/Whisky) was
-archived in 2025. Highball is built to avoid the ways these tools tend to die:
-
-- **Engine-agnostic, and every patch is public.** Engines are assembled from *pinned,
-  SHA-256-verified* builds: upstream releases where they exist ([Gcenx](https://github.com/Gcenx)'s
-  builds, [DXMT](https://github.com/3Shain/dxmt), the
-  [Sikarugir](https://github.com/Sikarugir-App/Sikarugir) runtime), and where a game needed a
-  fix nobody ships yet (a MoltenVK change for Red Dead Redemption 2, a Wine change for Guardians
-  of the Galaxy, the Wine 11 build from the CrossOver 26.3 tree), the patch and the build script
-  are in `spike/`, the artifact is a checksummed GitHub release asset, and the patch goes
-  upstream ([MoltenVK #2825](https://github.com/KhronosGroup/MoltenVK/pull/2825)). An engine
-  update is a JSON pull request.
-- **The database is the product.** Recipes ("Steam needs `sync: none`; this game needs
-  DXVK") are versioned CC0 data anyone can use, CrossOver users included. We don't know of
-  another machine-readable, CC0 recipe dataset for Wine on Mac.
-- **Additive to the ecosystem.** Bugs go upstream, donation links point at Gcenx and DXMT,
-  and if you want commercial-grade support you should buy
-  [CrossOver](https://www.codeweavers.com/crossover): it's the paid, supported option, and
-  it funds most of Wine's Mac work.
-
-## Architecture
-
-`highball` (CLI) and the app are thin views over **HighballKit**: an *engine* is an
-identified, architecture-specific Wine runtime assembled from checksum-pinned manifest
-components under `engines/<id>`; a *bottle* is a `WINEPREFIX` plus `bottle.json`; renderers (WineD3D /
-DXMT / D3DMetal / DXVK) are directory overlays selected per launch via
-`WINEDLLPATH_PREPEND`; *recipes* are declarative JSON steps (installer, registry,
-winetricks, sync, renderer, pin, copy, file, note) applied to a bottle. D3DMetal is gated behind
-explicit acceptance of Apple's Game Porting Toolkit license and is never redistributed in
-this repository.
-
-An engine includes a required Wine core and may bundle its supporting libraries and renderer
-overlays together or as separate components. Both app and CLI installs validate the same
-[engine contract](docs/engine-manifest.md), verify component checksums, and check essential
-Wine files before committing the install. The [v0 JSON Schema](schemas/engine-manifest-v0.schema.json)
-describes the format; descriptive metadata such as `layout` and `verified` is informational.
-
-## Contributing
-
-- **Game results**: `highball report <bottle> "<title>" --rating N` opens a pre-filled
-  compatibility report on [highball-db](https://github.com/gauthierpiarrette/highball-db);
-  accepted ones are folded into `db/reports/` by CI.
-- **Bugs in Highball itself**: Highball menu → **Report a Problem** (pre-filled with your
-  system info and the log).
-- **Recipes**: PRs to [highball-db](https://github.com/gauthierpiarrette/highball-db)
-  `recipes/` with the CLI output attached. A verified recipe carries `lastVerified` (engine id,
-  macOS, chip) so stale data is visible, not silently wrong.
-- **Engines**: manifest PRs bumping pinned versions, with a verification note.
-
-## Licensing
-
-App + CLI + HighballKit: **GPL-3.0** ([LICENSE](LICENSE)). Recipes and database:
-**CC0-1.0** (in [highball-db](https://github.com/gauthierpiarrette/highball-db)). Wine is
-LGPL; DXMT is MIT/LGPL; DXVK is Zlib; D3DMetal is Apple-licensed (non-commercial, downloaded
-separately, never modified). Highball has no paid tier and never will: the app is GPL-3.0 and the
-data CC0, so anyone can rebuild and redistribute it for free, and a locked paid tier could
-never hold.
-
-## Credits
-
-Standing on: [Wine](https://winehq.org) · [Gcenx](https://github.com/Gcenx) (the entire
-free Mac Wine supply chain) · [CodeWeavers](https://www.codeweavers.com) (the CrossOver tree
-the Wine 11 engine is built from) · [3Shain's DXMT](https://github.com/3Shain/dxmt) ·
-[Sikarugir](https://github.com/Sikarugir-App/Sikarugir) · Apple's Game Porting Toolkit ·
-[Whisky](https://github.com/Whisky-App/Whisky), whose honesty about its own limits shaped
-this design.
+[GPL-3.0](LICENSE). Highball과 같아요. CS2, 스팀, VAC는 Valve의 상표이고 이 앱은 Valve와 관계가 없어요.

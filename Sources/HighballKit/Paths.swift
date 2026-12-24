@@ -12,10 +12,11 @@ public struct HighballPaths: Sendable {
     /// runs on the default home for the moment, says so, and never treats it as a first run.
     public let unavailableConfiguredHome: URL?
 
-    /// `~/Library/Application Support/Highball`, the home unless one is chosen.
+    /// `~/Library/Application Support/macwin`, the home unless one is chosen. Not `Highball`, so the
+    /// two apps never share an engine or an environment.
     public static var defaultHome: URL {
         FileManager.default.urls(for: .applicationSupportDirectory, in: .userDomainMask)[0]
-            .appending(path: "Highball", directoryHint: .isDirectory)
+            .appending(path: "macwin", directoryHint: .isDirectory)
     }
     /// The pointer to a chosen location, at the fixed default home so the app and the CLI read the
     /// same one (UserDefaults is per bundle). `{"home": "/Volumes/Games/Highball"}`.

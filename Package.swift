@@ -1,29 +1,18 @@
 // swift-tools-version: 5.10
 import PackageDescription
 
+// DXMT은 macOS 15부터 CS2 화면을 그린다. 14에서는 검은 화면만 나와서 최소 버전을 15로 둔다.
 let package = Package(
-    name: "highball",
-    platforms: [.macOS(.v14)],
+    name: "macwin",
+    platforms: [.macOS("15.0")],
     products: [
-        .library(name: "HighballKit", targets: ["HighballKit"]),
-        .executable(name: "highball", targets: ["highball"]),
-        .executable(name: "HighballApp", targets: ["HighballApp"]),
-    ],
-    dependencies: [
-        .package(url: "https://github.com/apple/swift-argument-parser.git", from: "1.5.0"),
-        .package(url: "https://github.com/sparkle-project/Sparkle", from: "2.6.0"),
+        .executable(name: "Macwin", targets: ["Macwin"]),
     ],
     targets: [
         .target(name: "HighballKit", path: "Sources/HighballKit", swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]),
-        .target(
-            name: "HighballCLI",
-            dependencies: ["HighballKit", .product(name: "ArgumentParser", package: "swift-argument-parser")]),
-        .executableTarget(name: "highball", dependencies: ["HighballCLI"]),
-        .executableTarget(
-            name: "HighballApp",
-            dependencies: ["HighballCLI", "HighballKit", .product(name: "Sparkle", package: "Sparkle")],
-            path: "Sources/HighballApp",
-            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),
+        .target(name: "MacwinCore", dependencies: ["HighballKit"], swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]),
+        .executableTarget(name: "Macwin", dependencies: ["MacwinCore"], swiftSettings: [.enableUpcomingFeature("StrictConcurrency")]),
         .testTarget(name: "HighballKitTests", dependencies: ["HighballKit"], path: "Tests/HighballKitTests"),
+        .testTarget(name: "MacwinCoreTests", dependencies: ["MacwinCore", "HighballKit"], path: "Tests/MacwinCoreTests"),
     ]
 )
