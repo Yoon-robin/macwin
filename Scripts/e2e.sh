@@ -1,0 +1,38 @@
+#!/bin/zsh
+# 앱의 "설치 시작"을 눌러 엔진, 윈도우 환경, 스팀을 진짜로 설치하고, 스팀이 켜진 뒤 "모두 끄기"까지 본다.
+# 스팀의 첫 실행이 15~25분이라 오래 걸린다. 로그인과 CS2 실행은 계정이 필요해서 보지 않는다.
+# 사용법: Scripts/e2e.sh <저장할 폴더>
+set -euo pipefail
+cd "$(dirname "$0")/.."
+OUT="$1"; mkdir -p "$OUT"
+export HIGHBALL_HOME="${HIGHBALL_HOME:-$HOME/macwin-e2e}"
+STEAM="$HIGHBALL_HOME/bottles/CS2/drive_c/Program Files (x86)/Steam"
+
+press() { osascript -e "tell application \"System Events\" to tell process \"Macwin\" to click (first button of (entire contents of window 1) whose name is \"$1\")" >/dev/null; }
+steam_runs() { pgrep -fi 'steam\.exe' >/dev/null; }
+# wait_for <이름> <분> <명령...>: 10초마다 보고 1분마다 화면을 남긴다.
+wait_for() {
+  local name="$1" limit=$(( $2 * 6 )) i=0; shift 2
+  until "$@"; do
+    (( i % 6 == 0 )) && { screencapture -x "$OUT/$name-$(( i / 6 ))m.png"; echo "$(date +%T) $name 기다리는 중"; }
+    (( ++i > limit )) && { echo "$name: 시간 안에 되지 않았어요" >&2; screencapture -x "$OUT/$name-failed.png"; return 1; }
+    pgrep -x Macwin >/dev/null || { echo "$name: 앱이 꺼졌어요" >&2; return 1; }
+    sleep 10
+  done
+  screencapture -x "$OUT/$name-done.png"; echo "$(date +%T) $name 됐어요"
+}
+
+open -n --env HIGHBALL_HOME="$HIGHBALL_HOME" dist/macwin.app
+sleep 6
+press "설치 시작"
+wait_for engine 15 test -f "$HIGHBALL_HOME/engines/$(plutil -extract id raw -o - spike/engine-manifest.json)/manifest.json"
+wait_for steam-installed 15 test -s "$STEAM/steam.exe"
+wait_for steam-unpacked 40 test -d "$STEAM/bin/cef"
+wait_for steam-connected 10 test -s "$STEAM/logs/connection_log.txt"
+sleep 60; screencapture -x "$OUT/steam-window.png"
+steam_runs || { echo "스팀이 돌고 있지 않아요" >&2; exit 1; }
+press "모두 끄기"
+for _ in {1..12}; do steam_runs || break; sleep 5; done
+if steam_runs; then echo "모두 끄기 뒤에도 스팀이 돌아요" >&2; exit 1; fi
+screencapture -x "$OUT/stopped.png"
+echo "설치, 스팀 첫 실행, 모두 끄기까지 됐어요"

@@ -3,10 +3,12 @@ on:
   push: { branches: [main] }
   pull_request:
   workflow_dispatch:
+    inputs:
+      runner: { description: "맥 종류. 줄이 길 때 바꿔요.", default: macos-15 }
 permissions:
   contents: read
 concurrency:
-  group: ci-${{ github.ref }}
+  group: ci-${{ github.ref }}-${{ inputs.runner }}
   cancel-in-progress: true
 jobs:
   test:
@@ -14,13 +16,13 @@ jobs:
       fail-fast: false
       matrix:
         suite: [HighballKitTests, MacwinCoreTests]
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
       - run: swift test --filter "^${{ matrix.suite }}\."
   app:
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
@@ -34,7 +36,7 @@ jobs:
       fail-fast: false
       matrix:
         look: [light, dark]
-    runs-on: macos-15
+    runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 10
     steps:
       - uses: actions/checkout@v7

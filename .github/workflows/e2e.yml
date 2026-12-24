@@ -1,0 +1,29 @@
+name: 진짜 설치 시험
+on: workflow_dispatch
+permissions:
+  contents: read
+jobs:
+  install:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-15, macos-26]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 100
+    steps:
+      - uses: actions/checkout@v7
+      - run: sudo softwareupdate --install-rosetta --agree-to-license
+      - uses: actions/cache@v6
+        with:
+          path: ~/macwin-e2e/downloads
+          key: engine-${{ hashFiles('spike/engine-manifest.json') }}
+      - run: Scripts/make-app.sh
+      - run: Scripts/e2e.sh dist/e2e
+      - run: |
+          mkdir -p dist/e2e/logs
+          cp -R ~/macwin-e2e/logs dist/e2e/logs/macwin || true
+          cp -R ~/"macwin-e2e/bottles/CS2/drive_c/Program Files (x86)/Steam/logs" dist/e2e/logs/steam || true
+        if: always()
+      - uses: actions/upload-artifact@v7
+        if: always()
+        with: { name: "e2e-${{ matrix.os }}", path: dist/e2e }
