@@ -9,21 +9,39 @@ concurrency:
   group: ci-${{ github.ref }}
   cancel-in-progress: true
 jobs:
-  build:
+  test:
+    strategy:
+      fail-fast: false
+      matrix:
+        suite: [HighballKitTests, MacwinCoreTests]
     runs-on: macos-15
-    timeout-minutes: 45
+    timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
-      - name: 시험
-        run: swift test
-      - name: 앱 만들기
-        run: Scripts/make-app.sh
-      - name: 앱 묶기
-        run: ditto -c -k --keepParent dist/macwin.app dist/macwin.zip
+      - run: swift test --filter "^${{ matrix.suite }}\."
+  app:
+    runs-on: macos-15
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - run: Scripts/make-app.sh
+      - run: ditto -c -k --keepParent dist/macwin.app dist/macwin.zip
       - uses: actions/upload-artifact@v7
         with: { name: macwin, path: dist/macwin.zip }
-      - name: 화면 찍기
-        run: Scripts/screenshots.sh dist/screens
+  screens:
+    needs: app
+    strategy:
+      fail-fast: false
+      matrix:
+        look: [light, dark]
+    runs-on: macos-15
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v7
+        with: { name: macwin, path: dist }
+      - run: ditto -x -k dist/macwin.zip dist
+      - run: Scripts/screenshots.sh dist/screens ${{ matrix.look }}
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: screens, path: dist/screens }
+        with: { name: "screens-${{ matrix.look }}", path: dist/screens }

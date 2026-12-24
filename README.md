@@ -65,7 +65,7 @@ cd macwin && Scripts/make-app.sh && cp -R dist/macwin.app /Applications/ && open
 ```sh
 swift test                      # 시험
 Scripts/make-app.sh             # dist/macwin.app
-Scripts/screenshots.sh shots    # 단계마다 화면 찍기
+Scripts/screenshots.sh shots light  # 단계마다 화면 찍기
 ```
 
 Highball의 새 수정은 `git remote add upstream https://github.com/gauthierpiarrette/highball` 뒤에 `Sources/HighballKit`과 `spike/`만 받아 오세요.
