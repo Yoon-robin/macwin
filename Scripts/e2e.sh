@@ -14,15 +14,18 @@ press() {
 on run {wanted}
   tell application "System Events" to tell process "Macwin"
     set seen to {}
-    repeat with element in (entire contents of window 1)
-      if role of element is "AXButton" then
-        set labels to {name of element, title of element, description of element}
-        if labels contains wanted then
-          click element
-          return "눌렀어요: " & wanted
+    set elements to entire contents of window 1
+    repeat with element in elements
+      try
+        if role of element is "AXButton" then
+          set labels to {name of element, title of element, description of element}
+          if labels contains wanted then
+            click element
+            return "눌렀어요: " & wanted
+          end if
+          set end of seen to labels
         end if
-        set end of seen to labels
-      end if
+      end try
     end repeat
   end tell
   set AppleScript's text item delimiters to ", "
@@ -45,7 +48,8 @@ wait_for() {
 
 open -n --env HIGHBALL_HOME="$HIGHBALL_HOME" dist/macwin.app
 sleep 6; screencapture -x "$OUT/start.png"
-press "설치 시작"
+# 큰 단추는 엔터 키로도 눌려야 한다. 이쪽으로 눌러서 키보드 길도 같이 본다.
+osascript -e 'tell application "System Events"' -e 'set frontmost of process "Macwin" to true' -e 'key code 36' -e 'end tell'
 wait_for engine 15 test -f "$HIGHBALL_HOME/engines/$(plutil -extract id raw -o - spike/engine-manifest.json)/manifest.json"
 wait_for steam-installed 15 test -s "$STEAM/steam.exe"
 wait_for steam-unpacked 40 test -d "$STEAM/bin/cef"
