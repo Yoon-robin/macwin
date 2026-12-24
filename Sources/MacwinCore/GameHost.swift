@@ -68,7 +68,7 @@ public struct GameHost: Sendable {
         }
         let bottles = BottleStore(paths: paths)
         let existing = try? bottles.get(Self.environmentName)
-        let engine = try await engine(for: existing, manifest: manifest, reinstalling: reinstallingEngine, report: report)
+        let engine = try await self.engine(for: existing, manifest: manifest, reinstalling: reinstallingEngine, report: report)
         try Task.checkCancellation()
 
         report(.windows)

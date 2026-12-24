@@ -24,7 +24,7 @@ enum Handoff {
         while true {
             try Task.checkCancellation()
             if await isUp() { return }
-            if ended == nil, let result = outcome.withLock({ $0 }) { ended = (clock.now, try result.get()) }
+            if ended == nil, let result = outcome.withLock({ $0 }) { ended = try (clock.now, result.get()) }
             if let ended, clock.now - ended.at >= (ended.result.crashedEarly ? crashGrace : grace) {
                 throw GameHostError.ended(log: ended.result.log)
             }

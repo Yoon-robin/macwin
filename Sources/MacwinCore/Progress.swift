@@ -14,7 +14,7 @@ public enum SteamProgress: Equatable, Sendable {
     case launching
 
     public init?(line: String) {
-        if let match = line.firstMatch(of: /Downloading update \(([\d,]+) of ([\d,]+) KB\)/),
+        if let match = line.firstMatch(of: #/Downloading update \(([\d,]+) of ([\d,]+) KB\)/#),
            let done = Self.bytes(match.1), let total = Self.bytes(match.2) {
             self = .downloading(Transfer(done: done, total: total))
         } else if line.contains("Extracting package") || line.contains("Installing update") {
