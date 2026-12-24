@@ -1,4 +1,4 @@
-import HighballKit
+@testable import HighballKit
 import XCTest
 @testable import MacwinCore
 
