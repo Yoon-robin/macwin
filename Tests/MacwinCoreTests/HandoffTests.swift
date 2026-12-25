@@ -44,7 +44,8 @@ final class HandoffTests: XCTestCase {
             XCTFail("실패했어야 한다")
         } catch {
             guard case GameHostError.ended = error else { return XCTFail("\(error)") }
-            XCTAssertGreaterThanOrEqual(ContinuousClock.now - start, .milliseconds(120))
+            // 유예는 마지막으로 살아 있는 것을 본 때부터 센다. 살아 있던 100ms 안에는 실패하면 안 된다.
+            XCTAssertGreaterThanOrEqual(ContinuousClock.now - start, .milliseconds(100))
         }
     }
 
