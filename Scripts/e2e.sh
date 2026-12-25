@@ -22,6 +22,8 @@ on run {wanted}
           repeat with one in attributes of element
             try
               set seen to seen & (name of one) & "=" & (value of one as text) & "; "
+            on error
+              set seen to seen & (name of one) & "=?; "
             end try
           end repeat
           set seen to seen & linefeed
@@ -76,7 +78,9 @@ wait_for steam-installed 15 test -s "$STEAM/steam.exe"
 wait_for steam-unpacked 40 test -d "$STEAM/bin/cef"
 wait_for steam-connected 10 test -s "$STEAM/logs/connection_log.txt"
 sleep 45; decline_permissions || echo "권한 창을 닫지 못했어요"
-sleep 15; screencapture -x "$OUT/steam-window.png"
+# 창이 뜬 뒤 로그인 칸이 나올 때까지 몇 분 더 걸린다. 눈으로 볼 수 있게 30초마다 남긴다.
+for i in {1..8}; do sleep 30; screencapture -x "$OUT/steam-window-$i.png"; done
+grep -a "SetName" "$STEAM/logs/webhelper.txt" || echo "스팀이 만든 화면이 없어요"
 steam_runs || { echo "스팀이 돌고 있지 않아요" >&2; exit 1; }
 press stopAll
 for _ in {1..12}; do steam_runs || break; sleep 5; done
