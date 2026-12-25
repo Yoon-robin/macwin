@@ -149,7 +149,7 @@ public struct GameHost: Sendable {
         }, until: {
             // 첫 실행이 굳으면 창은 끝내 안 뜬다. 여기서 돌아가야 화면이 그것을 보고 스팀을 다시 켠다.
             hasSteamWindow(in: bottle) || SteamFirstStart.isHung(steamRoot: steam)
-        }, timeout: nil, grace: .seconds(90))
+        }, isAlive: { runner.steamIsRunning() }, timeout: nil, grace: .seconds(90))
     }
 
     /// 스팀은 첫 실행 때 두 번 업데이트하며 스스로 다시 켜진다. 창을 그리는 프로세스는 그게 다 끝나야 뜬다.

@@ -80,6 +80,9 @@ wait_for steam-connected 10 test -s "$STEAM/logs/connection_log.txt"
 sleep 45; decline_permissions || echo "권한 창을 닫지 못했어요"
 # 창이 뜬 뒤 로그인 칸이 나올 때까지 몇 분 더 걸린다. 눈으로 볼 수 있게 30초마다 남긴다.
 for i in {1..8}; do sleep 30; screencapture -x "$OUT/steam-window-$i.png"; done
+# 로그인 창은 앱 창 뒤에 뜰 수 있다. "스팀 창 보기"가 앞으로 부르는지 본다.
+press showSteam; sleep 20; screencapture -x "$OUT/steam-login.png"
+grep -a "DesktopLoginWindow.*Sign in" "$STEAM/logs/webhelper.txt" | head -1 || true
 grep -a "SetName" "$STEAM/logs/webhelper.txt" || echo "스팀이 만든 화면이 없어요"
 steam_runs || { echo "스팀이 돌고 있지 않아요" >&2; exit 1; }
 press stopAll

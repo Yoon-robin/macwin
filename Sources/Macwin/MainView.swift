@@ -86,7 +86,9 @@ struct MainView: View {
         } else {
             switch model.stage {
             case .install: primary("설치 시작") { model.setUp() }
-            case .signIn: primary(model.snapshot.isSteamRunning ? "스팀 창 보기" : "스팀 열기") { model.openSteam() }
+            case .signIn:
+                primary(model.snapshot.isSteamRunning ? "스팀 창 보기" : "스팀 열기") { model.openSteam() }
+                    .accessibilityIdentifier("showSteam")
             case .getGame: primary("CS2 받기") { model.requestGame() }
             case .downloading: primary(model.snapshot.isSteamRunning ? "스팀 창 보기" : "이어서 받기") { model.openSteam() }
             case .ready: primary("플레이") { if hasReadMatchWarning { model.play() } else { isWarningAboutMatches = true } }

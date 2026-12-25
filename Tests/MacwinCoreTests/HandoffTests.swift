@@ -29,6 +29,25 @@ final class HandoffTests: XCTestCase {
                                  timeout: nil, grace: .seconds(5), interval: tick)
     }
 
+    /// 첫 실행 때 스팀은 두 번 업데이트하며 다시 켜진다. 그게 유예보다 길어도 스팀이 살아 있으면 실패가 아니다.
+    func testARelaunchedProgramOutlivesTheGrace() async throws {
+        let start = ContinuousClock.now
+        try await Handoff.launch({ self.result(status: 0) }, until: { ContinuousClock.now - start > .milliseconds(200) },
+                                 isAlive: { true }, timeout: nil, grace: .milliseconds(20), interval: tick)
+    }
+
+    func testTheGraceStartsWhenTheRelaunchedProgramEnds() async {
+        let start = ContinuousClock.now
+        do {
+            try await Handoff.launch({ self.result(status: 0) }, until: { false },
+                                     isAlive: { ContinuousClock.now - start < .milliseconds(100) }, timeout: nil, grace: .milliseconds(20), interval: tick)
+            XCTFail("실패했어야 한다")
+        } catch {
+            guard case GameHostError.ended = error else { return XCTFail("\(error)") }
+            XCTAssertGreaterThanOrEqual(ContinuousClock.now - start, .milliseconds(120))
+        }
+    }
+
     func testGivesUpAfterTheTimeout() async {
         await assertThrows({ try await Task.sleep(for: .seconds(60)); return self.result(status: 0) }, timeout: .milliseconds(30)) { error in
             if case GameHostError.timedOut = error { return true }
