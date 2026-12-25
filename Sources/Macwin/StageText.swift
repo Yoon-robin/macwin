@@ -19,10 +19,10 @@ struct StageText: Equatable {
         switch stage {
         case .install:
             title = "맥에서 CS2 하기"
-            message = "윈도우용 스팀과 CS2를 돌릴 준비를 해요. 10분쯤 걸리고, 이어서 스팀이 처음 켜질 때 15~25분이 더 걸려요."
+            message = "윈도우용 스팀과 CS2를 돌릴 준비를 해요. 인터넷 속도에 따라 5분에서 30분쯤 걸려요."
         case .signIn where snapshot.isSteamRunning:
             title = "스팀에 로그인하세요"
-            message = "스팀 창에서 로그인하고 '로그인 정보 저장'을 켜 두세요. 창이 아직 없으면 1~2분만 기다려 보세요."
+            message = "스팀 창에서 로그인하고 '로그인 정보 저장'을 켜 두세요. 창이 안 보이면 1~2분만 기다려 보세요. 맥이 마이크나 네트워크를 물으면 원하는 대로 고르면 돼요."
         case .signIn:
             title = "스팀에 로그인하세요"
             message = "스팀을 열어 로그인하세요. 처음에는 스팀이 한 번 저절로 꺼지기도 해요. 그때는 다시 열면 돼요."
@@ -60,7 +60,7 @@ struct StageText: Equatable {
             message = "Valve 서버에서 윈도우용 스팀을 받아 설치해요."
         case .openingSteam(nil):
             title = "스팀을 켜고 있어요"
-            message = "처음이라면 15~25분 걸려요. 오래 조용해도 멈춘 게 아니에요."
+            message = "처음에는 스스로 업데이트하느라 오래 걸릴 수 있어요. 조용해도 멈춘 게 아니에요."
         case .openingSteam(.downloading):
             title = "스팀이 업데이트를 받고 있어요"
             message = "다 받으면 압축을 풀고 로그인 창을 띄워요."

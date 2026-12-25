@@ -47,7 +47,7 @@ final class AppModel {
     // MARK: 동작
 
     func setUp(reinstallingEngine: Bool = false) {
-        run(.settingUp(.windows)) { [host] in
+        run(.settingUp(.engine(nil))) { [host] in
             if reinstallingEngine, host.isRunning() { try await host.stopAll() }
             try await host.setUp(reinstallingEngine: reinstallingEngine) { progress in
                 Task { @MainActor in self.advance(to: .settingUp(progress)) }

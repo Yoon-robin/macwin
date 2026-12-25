@@ -33,7 +33,6 @@ public struct GameHost: Sendable {
         let steam = steamFolder(in: bottle)
         now.isInstalled = true
         now.isSteamRunning = WineRunner.steamIsRunning(inPrefix: bottle.url)
-        now.isSteamUnpacked = FileManager.default.fileExists(atPath: steam.appending(path: "bin/cef").path)
         now.hasSignedIn = !SteamAccounts.known(steamRoot: steam).isEmpty
         now.game = CounterStrike.files(in: SteamLibrary.steamappsDirectories(of: bottle))
         if now.isSteamRunning {
@@ -142,14 +141,22 @@ public struct GameHost: Sendable {
         }
         let pin = Pin(name: "Steam", path: Pin.storagePath(for: steamProgram(in: bottle), driveC: bottle.driveC),
                       arguments: arguments, environment: ["WINEMSYNC": "0", "WINEESYNC": "0"], renderer: .dxmt)
-        let unpacked = steamFolder(in: bottle).appending(path: "bin/cef").path
+        let steam = steamFolder(in: bottle)
         try await Handoff.launch({
             try await runner.startResumingKnownSteamCrash(pin: pin) { line in
                 if let progress = SteamProgress(line: line) { report(progress) }
             }.result
         }, until: {
-            FileManager.default.fileExists(atPath: unpacked) && runner.steamIsRunning()
+            // 첫 실행이 굳으면 창은 끝내 안 뜬다. 여기서 돌아가야 화면이 그것을 보고 스팀을 다시 켠다.
+            hasSteamWindow(in: bottle) || SteamFirstStart.isHung(steamRoot: steam)
         }, timeout: nil, grace: .seconds(90))
+    }
+
+    /// 스팀은 첫 실행 때 두 번 업데이트하며 스스로 다시 켜진다. 창을 그리는 프로세스는 그게 다 끝나야 뜬다.
+    private func hasSteamWindow(in bottle: Bottle) -> Bool {
+        ProcessTable.processes(ofPrefix: bottle.url).contains { pid in
+            ProcessTable.commandLineAndEnvironment(of: pid)?.arguments.first?.lowercased().hasSuffix("steamwebhelper.exe") ?? false
+        }
     }
 
     // MARK: 게임

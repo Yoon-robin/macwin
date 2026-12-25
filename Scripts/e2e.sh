@@ -1,6 +1,6 @@
 #!/bin/zsh
 # 앱의 "설치 시작"을 눌러 엔진, 윈도우 환경, 스팀을 진짜로 설치하고, 스팀이 켜진 뒤 "모두 끄기"까지 본다.
-# 스팀의 첫 실행이 15~25분이라 오래 걸린다. 로그인과 CS2 실행은 계정이 필요해서 보지 않는다.
+# 로그인과 CS2 실행은 계정이 필요해서 보지 않는다.
 # 사용법: Scripts/e2e.sh <저장할 폴더>
 set -euo pipefail
 cd "$(dirname "$0")/.."
@@ -8,29 +8,50 @@ OUT="$1"; mkdir -p "$OUT"
 export HIGHBALL_HOME="${HIGHBALL_HOME:-$HOME/macwin-e2e}"
 STEAM="$HIGHBALL_HOME/bottles/CS2/drive_c/Program Files (x86)/Steam"
 
-# 화면에서 그 이름의 단추를 찾아 누른다. 없으면 보이는 것을 모두 적고 실패한다.
+# 화면에서 그 식별자의 단추를 찾아 누른다. 단추마다 VoiceOver가 읽을 값도 기록에 남긴다.
 press() {
   osascript - "$1" <<'OSA'
 on run {wanted}
+  set seen to ""
+  set target to missing value
   tell application "System Events" to tell process "Macwin"
-    set seen to {}
     set elements to entire contents of window 1
     repeat with element in elements
       try
         if role of element is "AXButton" then
-          set labels to {name of element, title of element, description of element}
-          if labels contains wanted then
-            click element
-            return "눌렀어요: " & wanted
-          end if
-          set end of seen to labels
+          repeat with one in attributes of element
+            try
+              set seen to seen & (name of one) & "=" & (value of one as text) & "; "
+            end try
+          end repeat
+          set seen to seen & linefeed
+          if value of attribute "AXIdentifier" of element is wanted then set target to element
         end if
       end try
     end repeat
+    log seen
+    if target is missing value then error "단추가 없어요: " & wanted
+    click target
   end tell
-  set AppleScript's text item delimiters to ", "
-  error "단추가 없어요: " & wanted & " / 보이는 단추: " & (seen as text)
+  return "눌렀어요: " & wanted
 end run
+OSA
+}
+# 스팀이 켜지면 맥이 마이크와 네트워크 권한을 묻는다. 창을 가리므로 모두 거절해 닫는다.
+decline_permissions() {
+  osascript <<'OSA'
+tell application "System Events"
+  if not (exists process "UserNotificationCenter") then return "권한 창이 없어요"
+  tell process "UserNotificationCenter"
+    set declined to 0
+    repeat while (exists window 1) and declined < 6
+      click (first button of window 1 whose name starts with "Don")
+      set declined to declined + 1
+      delay 2
+    end repeat
+  end tell
+  return "권한 창을 닫았어요: " & declined
+end tell
 OSA
 }
 steam_runs() { pgrep -fi 'steam\.exe' >/dev/null; }
@@ -54,9 +75,10 @@ wait_for engine 15 test -f "$HIGHBALL_HOME/engines/$(plutil -extract id raw -o -
 wait_for steam-installed 15 test -s "$STEAM/steam.exe"
 wait_for steam-unpacked 40 test -d "$STEAM/bin/cef"
 wait_for steam-connected 10 test -s "$STEAM/logs/connection_log.txt"
-sleep 60; screencapture -x "$OUT/steam-window.png"
+sleep 45; decline_permissions || echo "권한 창을 닫지 못했어요"
+sleep 15; screencapture -x "$OUT/steam-window.png"
 steam_runs || { echo "스팀이 돌고 있지 않아요" >&2; exit 1; }
-press "모두 끄기"
+press stopAll
 for _ in {1..12}; do steam_runs || break; sleep 5; done
 if steam_runs; then echo "모두 끄기 뒤에도 스팀이 돌아요" >&2; exit 1; fi
 screencapture -x "$OUT/stopped.png"

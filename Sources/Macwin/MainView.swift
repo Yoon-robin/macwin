@@ -126,6 +126,7 @@ struct MainView: View {
             Button("스팀 열기") { model.openSteam() }
                 .disabled(!model.snapshot.isInstalled || model.activity != nil)
             Button("모두 끄기") { model.stopAll() }
+                .accessibilityIdentifier("stopAll")
                 .disabled(!model.snapshot.isSteamRunning || model.activity == .stopping)
                 .help("스팀과 CS2를 모두 꺼요. 화면이 멈췄을 때도 쓸 수 있어요.")
             Spacer()

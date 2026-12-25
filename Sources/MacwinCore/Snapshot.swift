@@ -6,7 +6,6 @@ public struct Snapshot: Equatable, Sendable {
     public var isInstalled = false
     public var isSteamRunning = false
     /// 스팀이 첫 실행에서 받는 본체를 다 풀었다. 그 전에는 로그인 창이 뜨지 않는다.
-    public var isSteamUnpacked = false
     /// 첫 실행이 본체를 푼 뒤 멈춰 버렸다(highball#9). 다시 켜면 풀린다.
     public var isFirstStartStuck = false
     public var hasSignedIn = false
