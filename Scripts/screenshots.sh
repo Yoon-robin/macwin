@@ -4,7 +4,10 @@
 set -euo pipefail
 cd "$(dirname "$0")/.."
 OUT="$1"; LOOK="$2"; mkdir -p "$OUT"
-if [ "$LOOK" = dark ]; then defaults write -g AppleInterfaceStyle Dark; else defaults delete -g AppleInterfaceStyle 2>/dev/null || true; fi
+IS_DARK=$([ "$LOOK" = dark ] && echo true || echo false)
+now=$(osascript -e 'tell application "System Events" to tell appearance preferences' \
+  -e "set dark mode to $IS_DARK" -e 'delay 2' -e 'return dark mode' -e 'end tell')
+[ "$now" = "$IS_DARK" ] || { echo "밝기 모드를 $LOOK 로 바꾸지 못했어요" >&2; exit 1; }
 for stage in install signIn getGame downloading ready; do
   home="${TMPDIR:-/tmp}/macwin-shot"
   Scripts/fake-home.sh "$home" "$stage"
