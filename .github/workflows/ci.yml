@@ -17,10 +17,10 @@ jobs:
       fail-fast: false
       matrix:
         # 엔진 목록을 모두 맞대 보는 시험 하나가 10분을 써서 따로 돌린다.
+        # 더 잘게 나누지 않는다. GitHub의 맥이 모자라면 줄 선 작업이 15분 뒤에 취소된다.
         include:
-          - { name: macwin, select: "--filter ^MacwinCoreTests" }
-          - { name: highball, select: "--filter ^HighballKitTests --skip testNoShippedEngineIsOfferedAnEarlierRevision" }
-          - { name: highball-engines, select: "--filter testNoShippedEngineIsOfferedAnEarlierRevision" }
+          - { name: main, select: "--skip testNoShippedEngineIsOfferedAnEarlierRevision" }
+          - { name: engines, select: "--filter testNoShippedEngineIsOfferedAnEarlierRevision" }
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 30
     steps:
@@ -31,16 +31,14 @@ jobs:
     timeout-minutes: 30
     steps:
       - uses: actions/checkout@v7
+      # README를 따라 하는 사람은 Xcode 없이 명령어 도구만 갖고 있다.
       - run: Scripts/make-app.sh
+        env: { DEVELOPER_DIR: /Library/Developer/CommandLineTools }
       - run: ditto -c -k --keepParent dist/macwin.app dist/macwin.zip
       - uses: actions/upload-artifact@v7
         with: { name: macwin, path: dist/macwin.zip }
   screens:
     needs: app
-    strategy:
-      fail-fast: false
-      matrix:
-        look: [light, dark]
     runs-on: ${{ inputs.runner || 'macos-15' }}
     timeout-minutes: 10
     steps:
@@ -48,7 +46,8 @@ jobs:
       - uses: actions/download-artifact@v7
         with: { name: macwin, path: dist }
       - run: ditto -x -k dist/macwin.zip dist
-      - run: Scripts/screenshots.sh dist/screens ${{ matrix.look }}
+      - run: Scripts/screenshots.sh dist/screens light
+      - run: Scripts/screenshots.sh dist/screens dark
       - uses: actions/upload-artifact@v7
         if: always()
-        with: { name: "screens-${{ matrix.look }}", path: dist/screens }
+        with: { name: screens, path: dist/screens }

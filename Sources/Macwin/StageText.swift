@@ -19,7 +19,7 @@ struct StageText: Equatable {
         switch stage {
         case .install:
             title = "맥에서 CS2 하기"
-            message = "윈도우용 스팀과 CS2를 돌릴 준비를 해요. 인터넷 속도에 따라 5분에서 30분쯤 걸려요."
+            message = "윈도우용 스팀과 CS2를 돌릴 준비를 해요.\n인터넷 속도에 따라 5분에서 30분쯤 걸려요."
         case .signIn where snapshot.isSteamRunning:
             title = "스팀에 로그인하세요"
             message = "스팀 창에서 로그인하고 '로그인 정보 저장'을 켜 두세요. 창이 안 보이면 1~2분만 기다려 보세요. 맥이 마이크나 네트워크를 물으면 원하는 대로 고르면 돼요."
