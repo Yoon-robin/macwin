@@ -32,6 +32,7 @@ final class AppModel {
     @ObservationIgnored private var work: Task<Void, Never>?
     @ObservationIgnored private var hasRestartedFirstStart = false
     @ObservationIgnored private var shownQuestion: SteamQuestion?
+    @ObservationIgnored private var shownWindows: Set<CGWindowID> = []
     @ObservationIgnored private var awake: (any NSObjectProtocol)?
 
     init(host: GameHost) { self.host = host }
@@ -57,7 +58,12 @@ final class AppModel {
         }
     }
 
-    func openSteam() { run(.openingSteam(nil)) { try await self.openSteamReporting() } }
+    func openSteam() {
+        run(.openingSteam(nil)) {
+            try await self.openSteamReporting()
+            await self.steamWindows().first?.bringForward()
+        }
+    }
 
     func restartSteam() {
         run(.openingSteam(nil)) { [host] in
@@ -147,6 +153,7 @@ final class AppModel {
         while !Task.isCancelled {
             await look()
             react()
+            await showNewWindow()
             try? await Task.sleep(for: .seconds(stage == .playing ? 10 : 3))
         }
     }
@@ -169,6 +176,23 @@ final class AppModel {
             shownQuestion = question
             Task { do { try await host.openSteam() } catch { failure = Failure(error) } }
         }
+    }
+
+    /// 로그인 창이나 게임이 이 앱 뒤에서 뜨면 앞으로 부른다. 창마다 한 번만 해서, 사용자가 이 앱으로 돌아왔을 때 다시 빼앗지 않는다.
+    private func showNewWindow() async {
+        guard snapshot.isSteamRunning else { return shownWindows = [] }
+        let windows = await steamWindows()
+        if let front = NSWorkspace.shared.frontmostApplication, windows.contains(where: { $0.owner == front.processIdentifier }) {
+            shownWindows.formUnion(windows.map(\.id))
+        } else if NSApp.isActive, let new = windows.first(where: { !shownWindows.contains($0.id) }) {
+            shownWindows.formUnion(windows.map(\.id))
+            new.bringForward()
+        }
+    }
+
+    private func steamWindows() async -> [ProgramWindow] {
+        let host = host
+        return ProgramWindow.onScreen(of: await Task.detached(priority: .utility) { host.processes() }.value)
     }
 
     private func keepAwakeWhileBusy() {

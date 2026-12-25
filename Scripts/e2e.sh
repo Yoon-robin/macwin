@@ -80,8 +80,13 @@ wait_for steam-connected 10 test -s "$STEAM/logs/connection_log.txt"
 sleep 45; decline_permissions || echo "권한 창을 닫지 못했어요"
 # 창이 뜬 뒤 로그인 칸이 나올 때까지 몇 분 더 걸린다. 눈으로 볼 수 있게 30초마다 남긴다.
 for i in {1..8}; do sleep 30; screencapture -x "$OUT/steam-window-$i.png"; done
-# 로그인 창은 앱 창 뒤에 뜰 수 있다. "스팀 창 보기"가 앞으로 부르는지 본다.
-press showSteam; sleep 20; screencapture -x "$OUT/steam-login.png"
+front() { osascript -e 'tell application "System Events" to get name of first process whose frontmost is true'; }
+[ "$(front)" != Macwin ] || { echo "로그인 창이 앱 뒤에 숨어 있어요" >&2; exit 1; }
+# 사용자가 앱으로 돌아온 뒤에는 "스팀 창 보기"가 스팀을 앞으로 불러야 한다.
+osascript -e 'tell application "System Events" to set frontmost of process "Macwin" to true'
+sleep 8; [ "$(front)" = Macwin ] || { echo "돌아온 앱에서 자리를 다시 빼앗았어요" >&2; exit 1; }
+press showSteam; sleep 15; screencapture -x "$OUT/steam-login.png"
+[ "$(front)" != Macwin ] || { echo "스팀 창 보기를 눌러도 앞으로 나오지 않아요" >&2; exit 1; }
 grep -a "DesktopLoginWindow.*Sign in" "$STEAM/logs/webhelper.txt" | head -1 || true
 grep -a "SetName" "$STEAM/logs/webhelper.txt" || echo "스팀이 만든 화면이 없어요"
 steam_runs || { echo "스팀이 돌고 있지 않아요" >&2; exit 1; }

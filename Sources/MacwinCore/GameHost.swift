@@ -180,9 +180,12 @@ public struct GameHost: Sendable {
     }
 
     /// 윈도우 프로그램이 하나라도 도는지.
-    public func isRunning() -> Bool {
-        guard let bottle = try? BottleStore(paths: paths).get(Self.environmentName) else { return false }
-        return !ProcessTable.processes(ofPrefix: bottle.url).isEmpty
+    public func isRunning() -> Bool { !processes().isEmpty }
+
+    /// 지금 도는 윈도우 프로그램들.
+    public func processes() -> [pid_t] {
+        guard let bottle = try? BottleStore(paths: paths).get(Self.environmentName) else { return [] }
+        return ProcessTable.processes(ofPrefix: bottle.url)
     }
 
     // MARK: 찾기
